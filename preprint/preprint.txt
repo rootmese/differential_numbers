@@ -1,0 +1,329 @@
+DIFFERENTIAL NUMBERS:
+A TOPOLOGICAL AND COMPUTATIONAL FRAMEWORK
+
+Alessandro Silveira
+
+Field:
+Computational Topology
+Hybrid Dynamical Systems
+Unconventional Computing
+
+
+1. INTRODUCTION
+
+Most numerical systems assume that a value exists continuously throughout
+its evolution. Whether represented by differential equations, iterative
+algorithms, or state machines, the numerical state is generally considered
+directly observable at every instant.
+
+However, many physical and computational systems exhibit a distinction
+between internal evolution and externally observable events. Examples
+include:
+
+- Event-driven simulators
+- Asynchronous distributed systems
+- Synchronization phenomena
+- Phase transitions
+- Measurement processes
+
+This paper explores a computational abstraction in which a numerical value
+is not continuously realized. Instead, the value evolves in a latent form
+and becomes observable only when a topological synchronization condition is
+satisfied.
+
+The resulting structure is called a Differential Number.
+
+
+2. CONCEPTUAL MODEL
+
+A Differential Number is defined by three semantic layers that correspond
+directly to components of the reference implementation.
+
+2.1 Continuous State
+
+The continuous state consists of two phase variables:
+
+theta1
+theta2
+
+These variables evolve according to arbitrary dynamical rules.
+
+The evolution may be independent:
+
+theta = theta + omega * dt
+
+or coupled through more complex interactions such as the Kuramoto model.
+
+In the reference implementation these variables are represented by the
+fields theta1 and theta2.
+
+2.2 Candidate State
+
+The candidate state represents a latent numerical value computed from the
+continuous state.
+
+Examples include:
+
+candidate = sin(theta1) + cos(theta2)
+
+or
+
+candidate = cos(theta2 - theta1)
+
+The candidate evolves continuously but remains unobservable.
+
+In the implementation it is stored in the field named candidate and is
+updated during every simulation step.
+
+2.3 Realized State
+
+The realized state is generated only when a synchronization event occurs.
+
+At such an event the current candidate value is copied into the realized
+state.
+
+A generation counter is incremented every time a realization occurs.
+
+The realized sequence therefore forms a discrete series extracted from a
+continuous latent process.
+
+
+3. TOPOLOGICAL TRIGGER
+
+The synchronization mechanism is based on winding numbers.
+
+For each oscillator:
+
+w = floor(theta divided by two pi)
+
+A realization event occurs when:
+
+w1 equals w2
+
+and the synchronized winding number differs from the previously observed
+winding number.
+
+Whenever this condition becomes true, the candidate state becomes the
+realized state.
+
+This mechanism transforms a continuously evolving system into a sequence of
+discrete observations driven by topological conditions rather than uniform
+time sampling.
+
+
+4. FORMAL STRUCTURE
+
+A Differential Number may be represented conceptually as:
+
+DN = (S, C, T, R)
+
+where:
+
+S = Continuous dynamical state
+
+C = Candidate operator
+
+T = Topological trigger
+
+R = Realization operator
+
+The flow of information is:
+
+Continuous State
+
+    ->
+Candidate State
+
+    ->
+Topological Trigger
+
+    ->
+Realized State
+
+This separation allows continuous evolution and discrete observation to be
+treated as independent concepts.
+
+
+5. REFERENCE IMPLEMENTATION
+
+The reference implementation is written in ISO C and consists of a
+structure named DifferentialNumber.
+
+The structure maintains:
+
+- Oscillator phases
+- Oscillator frequencies
+- Latent candidate value
+- Realized value
+- Synchronization history
+- Generation counter
+
+The execution model separates three independent operations:
+
+1. Continuous evolution
+
+The evolution function updates phase variables and candidate values.
+
+2. Synchronization detection
+
+Winding numbers are evaluated and compared.
+
+3. Realization
+
+When synchronization occurs, the candidate value becomes realized and a new
+generation is produced.
+
+This architecture allows arbitrary evolution laws to share the same event
+generation mechanism.
+
+
+6. DYNAMICAL EXAMPLES
+
+6.1 Independent Oscillators
+
+The simplest configuration uses two independent oscillators.
+
+At every step:
+
+theta1 = theta1 + omega1 * dt
+
+theta2 = theta2 + omega2 * dt
+
+The candidate value is computed as:
+
+candidate = sin(theta1) + cos(theta2)
+
+The realized sequence corresponds to samples extracted whenever the
+topological trigger activates.
+
+6.2 Kuramoto Coupling
+
+A second configuration uses a Kuramoto-inspired interaction.
+
+The oscillators influence each other through their phase difference.
+
+The candidate value becomes:
+
+candidate = cos(theta2 - theta1)
+
+This value represents the degree of phase coherence between the two
+oscillators.
+
+As coupling strength increases, synchronization events become more frequent
+and the realized sequence reflects the emergence of collective behavior.
+
+
+7. WORKED EXAMPLE
+
+Consider the following initial conditions:
+
+theta1 = 0
+
+theta2 = 0
+
+omega1 = 1.0
+
+omega2 = 1.3
+
+dt = 0.01
+
+During execution the system may produce a sequence such as:
+
+COLLAPSE generation=0 value=1.5123 winding=1 time=6.31
+
+COLLAPSE generation=1 value=-0.2231 winding=2 time=12.58
+
+COLLAPSE generation=2 value=0.8742 winding=3 time=18.85
+
+The candidate state evolves continuously between events.
+
+Only realization events become externally observable.
+
+The resulting output is therefore a discrete sequence extracted from a
+continuous dynamical process.
+
+
+8. DISCUSSION
+
+The proposed model does not attempt to replace conventional numerical
+representations.
+
+Instead, it introduces a distinction between:
+
+- Continuous existence
+- Latent numerical evolution
+- Observable realization
+
+This perspective resembles event-driven observation processes and may
+provide useful abstractions for:
+
+- Distributed systems
+- Asynchronous computation
+- Synchronization analysis
+- Non-uniform temporal sampling
+- Hybrid dynamical systems
+
+The central contribution of the model is the interpretation of realization
+as a topological event rather than a purely temporal sample.
+
+Unlike traditional hybrid automata, which typically trigger transitions
+based on numerical thresholds, Differential Numbers trigger transitions
+based on topological equivalence classes represented by winding numbers.
+
+
+9. LIMITATIONS
+
+The current model presents several limitations.
+
+- Dependence on the numerical integration step size
+- Possible loss of synchronization events when dt is too large
+- Sensitivity to oscillator frequencies
+- Absence of a formal algebraic structure
+- Deterministic realization operator
+- Limited theoretical analysis of invariants
+
+The present implementation should therefore be considered an exploratory
+prototype rather than a complete mathematical framework.
+
+
+10. FUTURE WORK
+
+Several open questions remain.
+
+Future developments include:
+
+- Formal definition of Differential Number algebra
+- Addition and multiplication operators
+- Composition rules
+- Extension to N-oscillator systems
+- Arbitrary network topologies
+- Probabilistic realization operators
+- Diffusive realization operators
+- Alternative synchronization topologies
+- Connections with Poincare sections
+- Connections with hybrid dynamical systems
+- Investigation of invariants generated by realization sequences
+- Entropy analysis of generated generations
+
+Future research should also investigate practical applications in robotics,
+distributed systems, neuromorphic computing, and event-driven simulation.
+
+
+11. CONCLUSION
+
+This paper introduced the Differential Number, a computational abstraction
+in which observable numerical values emerge from synchronization events
+occurring within an underlying continuous dynamical system.
+
+By separating continuous evolution, latent state generation, and
+event-driven realization, the model provides a framework for representing
+numerical state as a sequence of topologically triggered observations.
+
+Although preliminary, the approach suggests a possible direction for
+exploring alternative representations of numerical evolution at the
+boundary between continuous and discrete systems.
+
+CODE AVAILABILITY
+
+The reference implementation is available as a single header file named
+differential_number.h and can be integrated into C99 or later projects.
